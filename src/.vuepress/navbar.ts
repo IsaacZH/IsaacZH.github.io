@@ -4,4 +4,5 @@ export default navbar([
   "/",
   "/blog/",
   "/gallery/",
+  "/cv/",
 ]);

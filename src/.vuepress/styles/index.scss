@@ -1,4 +1,11 @@
 // place your custom styles here
+
+// Hide the auto-generated page title (and its divider) on CV pages —
+// the CV component renders its own name header.
+.cv-page .vp-page-title {
+  display: none;
+}
+
 .vp-blog-hero-title {
     font-size: 4rem; // 更改字体大小
     color: #fff; // 更改字体颜色
