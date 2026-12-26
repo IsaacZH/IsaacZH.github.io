@@ -1,16 +1,12 @@
 ---
 home: true
-portfolio: true
 icon: home
 title: Home
-welcome: "👋 Hi, I'm"
-name: Isaac
-avatar: https://raw.githubusercontent.com/IsaacZH/FigureBed/master/marshmello_logo.png
+heroText: Why So Serious?
+tagline: false
+heroFullScreen: true
 bgImage: https://raw.githubusercontent.com/IsaacZH/FigureBed/master/batman_wallpaper.png
-titles:
-  - Robotics @ NUS
-  - Legged robots
-  - Film photography
+avatar: https://raw.githubusercontent.com/IsaacZH/FigureBed/master/marshmello_logo.png
 medias:
   - name: GitHub
     icon: fab fa-github
@@ -30,8 +26,13 @@ medias:
   - name: Steam
     icon: fab fa-steam
     url: https://steamcommunity.com/profiles/76561198373825204/
+containerClass: home-page
 footer: Follow the light
 ---
+
+<SlideDown />
+
+<HomeIntro />
 
 ## Projects
 
