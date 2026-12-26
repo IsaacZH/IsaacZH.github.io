@@ -42,7 +42,7 @@ const photos = computed(() =>
 
 function ratioOf(item) {
     const ratio = item.width && item.height ? item.width / item.height : 3 / 2;
-    return String(Math.min(Math.max(ratio, 0.6), 2.4));
+    return String(Math.min(Math.max(ratio, 0.6), 1.8));
 }
 
 function albumTitle(id) {

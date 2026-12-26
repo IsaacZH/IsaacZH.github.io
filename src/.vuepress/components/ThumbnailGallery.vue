@@ -793,10 +793,21 @@ async function openPreview(index) {
 @media (max-width: 640px) {
     .albums {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
     }
 
     .controls {
         flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .search-input {
+        flex: 1 1 100%;
+    }
+
+    .sort-select {
+        flex: 1 1 calc(50% - 4px);
+        min-width: 0;
     }
 }
 </style>

@@ -14,10 +14,125 @@
     transition: transform 0.25s ease-in-out 0.08s, opacity 0.25s ease-in-out 0.08s; // 保留过渡效果
   }
 
-// Home: project cards side by side
+
+// ---------- Home ----------
+
+// Compact intro: a short banner with a small round avatar, not a full-screen hero.
+.vp-portfolio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: calc(var(--navbar-height, 3.75rem) + 40px) 16px 44px;
+  text-align: center;
+}
+
+.vp-portfolio-mask::after {
+  background: #000;
+  opacity: 0.5;
+}
+
+.vp-portfolio-avatar {
+  position: relative;
+  z-index: 2;
+  width: auto;
+  height: auto;
+
+  img {
+    width: 132px;
+    height: 132px;
+    max-height: none;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.85);
+    object-fit: cover;
+    background: #fff;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  }
+}
+
+.vp-portfolio-container {
+  min-height: 0;
+  padding: 18px 0 0;
+  justify-content: center;
+  width: 100%;
+}
+
+.vp-portfolio-info {
+  position: static;
+  flex: none;
+  max-width: 640px;
+  padding: 0;
+  background: none;
+  text-align: center;
+  color: #fff;
+}
+
+.vp-portfolio-welcome {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 18px;
+}
+
+.vp-portfolio-name {
+  color: #fff;
+  font-size: clamp(40px, 8vw, 60px);
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+}
+
+.vp-portfolio-title {
+  min-height: 1.3em;
+  color: #fff;
+  font-size: clamp(17px, 3vw, 22px);
+
+  &::after {
+    background: #fff;
+  }
+}
+
+.vp-portfolio-medias {
+  justify-content: center !important;
+  gap: 10px;
+}
+
+.vp-portfolio-media {
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: 0 !important;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(4px);
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: var(--theme-color);
+  }
+}
+
+.theme-hope-content.vp-portfolio-content {
+  --content-width: min(92%, 1100px);
+  padding-top: 1.5rem;
+  padding-bottom: 2rem;
+
+  > h2 {
+    align-self: stretch;
+    // The theme pads headings by the navbar height for anchor links; offset it.
+    margin-top: calc(1.25rem - var(--navbar-height, 3.75rem));
+    font-size: 1.6rem;
+    text-align: left;
+  }
+}
+
+// Project cards side by side; the photo strip spans the full width.
+.home-projects,
+.photo-strip {
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
 .home-projects {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: 12px;
 
   .vp-card {
