@@ -43,6 +43,6 @@ footer: Follow the light
   <VPCard title="mapf_feasibility" desc="Exact feasibility test for MAPF on grids." link="https://github.com/IsaacZH/mapf_feasibility" />
 </div>
 
-## Recent photos
+## Photos
 
 <PhotoStrip />
