@@ -1,6 +1,6 @@
 <template>
     <section class="photo-strip">
-        <div class="strip-track">
+        <div :class="['strip-track', { ready }]">
             <a
                 v-for="item in photos"
                 :key="item.id"
@@ -17,7 +17,7 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { onMounted, ref } from "vue";
 import { withBase } from "vuepress/client";
 import { galleryAlbums, galleryItems } from "../data/gallery-data";
 
@@ -29,16 +29,38 @@ const url = (path) => (path && path.startsWith("/") ? withBase(path) : path);
 const total = galleryItems.length;
 const albumCount = galleryAlbums.length;
 
-// Featured photos first, then the newest.
-const photos = computed(() =>
-    [...galleryItems]
-        .sort(
-            (a, b) =>
-                Number(b.featured) - Number(a.featured) ||
-                new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        )
-        .slice(0, props.count)
-);
+// A random mix on every visit: shuffle each album, then take one photo from
+// each album in turn so the row never shows only one style.
+function shuffle(list) {
+    const copy = [...list];
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
+
+function mixedPick(count) {
+    const groups = shuffle(galleryAlbums.map((album) => shuffle(galleryItems.filter((item) => item.album === album.id))));
+    const picked = [];
+    while (picked.length < count && groups.some((group) => group.length)) {
+        for (const group of groups) {
+            if (group.length && picked.length < count) {
+                picked.push(group.shift());
+            }
+        }
+    }
+    return picked;
+}
+
+// The built page shows the first photos; the random mix replaces them once the page loads.
+const photos = ref(galleryItems.slice(0, props.count));
+const ready = ref(false);
+
+onMounted(() => {
+    photos.value = mixedPick(props.count);
+    ready.value = true;
+});
 
 function ratioOf(item) {
     const ratio = item.width && item.height ? item.width / item.height : 3 / 2;
@@ -61,6 +83,12 @@ function albumTitle(id) {
     overflow-x: auto;
     padding-bottom: 8px;
     scroll-snap-type: x proximity;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.strip-track.ready {
+    opacity: 1;
 }
 
 .strip-photo {
