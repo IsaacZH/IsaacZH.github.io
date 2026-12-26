@@ -13,3 +13,14 @@
     font-family: 'Arial', sans-serif; // 更改字体
     transition: transform 0.25s ease-in-out 0.08s, opacity 0.25s ease-in-out 0.08s; // 保留过渡效果
   }
+
+// Home: project cards side by side
+.home-projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+
+  .vp-card {
+    margin: 0;
+  }
+}

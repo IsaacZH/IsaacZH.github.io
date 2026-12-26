@@ -9,6 +9,10 @@ const root = path.resolve(__dirname, "..");
 const galleryRoot = path.join(root, "src", ".vuepress", "public", "images", "gallery");
 const outputFile = path.join(root, "src", ".vuepress", "data", "gallery.generated.ts");
 
+const imagesRoot = path.join(root, "src", ".vuepress", "public", "images");
+const THUMB_DIR = "gallery-thumbs";
+const DISPLAY_DIR = "gallery-display";
+
 const IMAGE_EXT = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"]);
 const META_EXTENSIONS = [".meta.json", ".json"];
 
@@ -163,17 +167,75 @@ function buildItem(absPath, index, stat) {
   };
 }
 
-function toTsModule(items) {
+function toTsModule(items, albums) {
   const payload = JSON.stringify(
     {
       generatedAt: new Date().toISOString(),
       items,
+      albums,
     },
     null,
     2
   );
 
   return `import type { GalleryDataFile } from "./gallery-schema.js";\n\nexport const generatedGalleryData: GalleryDataFile = ${payload} as const;\n`;
+}
+
+// Reads width and height from a JPEG or PNG header, with no extra packages.
+async function readImageSize(absPath) {
+  let handle;
+  try {
+    handle = await fs.open(absPath, "r");
+    const { size } = await handle.stat();
+    const buf = Buffer.alloc(Math.min(size, 512 * 1024));
+    await handle.read(buf, 0, buf.length, 0);
+
+    if (buf.readUInt32BE(0) === 0x89504e47) {
+      return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+    }
+
+    if (buf[0] !== 0xff || buf[1] !== 0xd8) {
+      return null;
+    }
+
+    let offset = 2;
+    while (offset + 9 < buf.length) {
+      if (buf[offset] !== 0xff) {
+        offset += 1;
+        continue;
+      }
+      const marker = buf[offset + 1];
+      const length = buf.readUInt16BE(offset + 2);
+      const isSof = marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker);
+      if (isSof) {
+        return { height: buf.readUInt16BE(offset + 5), width: buf.readUInt16BE(offset + 7) };
+      }
+      offset += 2 + length;
+    }
+  } catch {
+    // Fall through to null.
+  } finally {
+    await handle?.close();
+  }
+  return null;
+}
+
+async function fileExists(absPath) {
+  try {
+    await fs.access(absPath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function readAlbumMeta(folder) {
+  try {
+    const content = await fs.readFile(path.join(galleryRoot, folder, "album.json"), "utf8");
+    return JSON.parse(content);
+  } catch {
+    return {};
+  }
 }
 
 async function main() {
@@ -223,10 +285,50 @@ async function main() {
       item.height = sidecar.height || item.height;
     }
 
+    // Album = the photo's top-level folder.
+    const relative = path.relative(galleryRoot, file);
+    const segments = relative.split(path.sep);
+    item.album = segments.length > 1 ? normalizeText(segments[0]) : "uncategorized";
+
+    // Small copies made by `npm run gallery:thumbs`, when present.
+    const resizedRel = relative.replace(/\.[^.]+$/, ".jpg");
+    const webRel = resizedRel.split(path.sep).join("/");
+    const thumbPath = path.join(imagesRoot, THUMB_DIR, resizedRel);
+    const displayPath = path.join(imagesRoot, DISPLAY_DIR, resizedRel);
+    if (!sidecar?.thumbnailSrc && (await fileExists(thumbPath))) {
+      item.thumbnailSrc = `/images/${THUMB_DIR}/${webRel}`;
+    }
+    if (await fileExists(displayPath)) {
+      item.displaySrc = `/images/${DISPLAY_DIR}/${webRel}`;
+    }
+
+    // Real dimensions, so the grid can hold each photo's space before it loads.
+    if (!sidecar?.width || !sidecar?.height) {
+      const measured =
+        (await readImageSize(displayPath)) || (await readImageSize(thumbPath)) || (await readImageSize(file));
+      if (measured?.width && measured?.height) {
+        item.width = measured.width;
+        item.height = measured.height;
+      }
+    }
+
     items.push(item);
   }
 
-  await fs.writeFile(outputFile, toTsModule(items), "utf8");
+  const albumFolders = Array.from(new Set(files.map((f) => path.relative(galleryRoot, f).split(path.sep)).filter((s) => s.length > 1).map((s) => s[0])));
+  const albums = [];
+  for (const folder of albumFolders.sort()) {
+    const meta = await readAlbumMeta(folder);
+    albums.push({
+      id: normalizeText(folder),
+      title: meta.title || toTitleCase(folder),
+      description: meta.description || "",
+      cover: meta.cover || "",
+      order: Number.isFinite(meta.order) ? meta.order : 100,
+    });
+  }
+
+  await fs.writeFile(outputFile, toTsModule(items, albums), "utf8");
 
   console.log(`[gallery] scanned ${items.length} local images`);
   console.log(`[gallery] wrote ${path.relative(root, outputFile)}`);

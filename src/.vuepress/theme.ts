@@ -8,7 +8,7 @@ export default hopeTheme({
 
   author: {
     name: "Isaac",
-    url: "https://mister-hope.com",
+    url: "https://github.com/IsaacZH",
   },
 
   iconAssets: "fontawesome-with-brands",
@@ -30,21 +30,6 @@ export default hopeTheme({
   displayFooter: false,
 
 
-  blog: {
-    description: "welcome",
-    avatar: "https://raw.githubusercontent.com/IsaacZH/FigureBed/master/marshmello_logo.png",
-    intro: "/intro.html",
-    medias: {
-      BiliBili: "https://space.bilibili.com/39337955",
-      Email: "1812924685@qq.com",
-      GitHub: "https://github.com/IsaacZH",
-      Gmail: "isaac.zhou35@gmail.com",
-      Instagram: "https://www.instagram.com/zhou.isaac/?next=%2F",
-      Steam: "https://steamcommunity.com/profiles/76561198373825204/",
-      Youtube: "https://www.youtube.com/@user-dc6pn4ec9w",
-    },
-  },
-
   metaLocales: {
     editLink: "Edit this page on GitHub",
   },
@@ -53,7 +38,7 @@ export default hopeTheme({
   // hotReload: true,
 
   plugins: {
-    blog: true,
+    blog: false,
     // Install @waline/client before enabling it
     // Note: This is for testing ONLY!
     // You MUST generate and use your own comment service in production.
