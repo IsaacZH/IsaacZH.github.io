@@ -37,8 +37,10 @@ footer: Follow the light
 ## Projects
 
 <div class="home-projects">
+  <VPCard title="himloco_lab" desc="Train, export, and deploy HimLoco policies in the Isaac Lab environment." link="https://github.com/IsaacZH/himloco_lab" />
   <VPCard title="Priority_UI" desc="A project in RoboMaster to improve UI refresh rate." link="https://github.com/IsaacZH/Priority_UI" />
-  <VPCard title="MotorTest" desc="A project that is convenient for testing RM motors." link="https://github.com/IsaacZH/MotorTest" />
+  <VPCard title="breeze" desc="RobotPilots embedded framework based on Zephyr-RTOS." link="https://github.com/RobotPilots-SZU/breeze" />
+  <VPCard title="mapf_feasibility" desc="Exact feasibility test for MAPF on grids." link="https://github.com/IsaacZH/mapf_feasibility" />
 </div>
 
 ## Recent photos
